@@ -64,7 +64,7 @@ html {
 
 body {
   margin: 0;
-  font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.6;
   color: var(--text-main);
@@ -787,28 +787,62 @@ button {
 .cluster-dot--c3 { background-color: var(--c3); }
 .cluster-dot--c4 { background-color: var(--c4); }
 
+.rules-referee-note {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  color: #6b4610;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
 .rules-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  align-items: start;
+  gap: 14px;
 }
 
 .sport-card {
   background: var(--bg-white);
   border: 1px solid var(--border-warm);
   border-radius: var(--radius-md);
-  padding: 20px;
   box-shadow: var(--shadow-xs);
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
-.sport-card-top {
+.sport-card:hover {
+  border-color: #d4b9a3;
+}
+
+.sport-card.is-open {
+  border-color: var(--crimson-main);
+  box-shadow: var(--shadow-sm);
+}
+
+.sport-card-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 16px 18px;
+  text-align: left;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  color: var(--text-main);
+}
+
+.sport-card-heading-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
 }
 
 .sport-card-name {
@@ -817,6 +851,10 @@ button {
   font-weight: 800;
   color: var(--text-main);
   line-height: 1.35;
+}
+
+.sport-card.is-open .sport-card-name {
+  color: var(--crimson-main);
 }
 
 .sport-badge {
@@ -831,8 +869,50 @@ button {
   white-space: nowrap;
 }
 
+.sport-chevron {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-cream);
+  border: 1px solid var(--border-warm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sport-chevron::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--crimson-main);
+  border-bottom: 2px solid var(--crimson-main);
+  transform: translateY(-1.5px) rotate(45deg);
+  transition: border-color 0.2s ease;
+}
+
+.sport-card.is-open .sport-chevron {
+  transform: rotate(180deg);
+  background: var(--crimson-main);
+  border-color: var(--crimson-main);
+}
+
+.sport-card.is-open .sport-chevron::before {
+  border-color: #ffffff;
+}
+
+.sport-card-body {
+  padding: 0 18px 18px;
+  border-top: 1px dashed #ece3d7;
+}
+
+.sport-card-body[hidden] {
+  display: none;
+}
+
 .sport-meta {
-  margin: 0 0 12px;
+  margin: 12px 0;
   padding-bottom: 10px;
   border-bottom: 1px dashed #ece3d7;
   font-size: 13.5px;
@@ -1082,11 +1162,34 @@ button {
 
 .schedule-table-scroll {
   width: 100%;
+  max-height: 700px; /* Hiển thị khoảng 15 dòng tên rồi cuộn dọc */
   overflow-x: auto;
+  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border-warm);
   border-radius: var(--radius-sm);
   background: var(--bg-white);
+  scrollbar-width: thin;
+  scrollbar-color: #d6c3b0 #faf6f0;
+}
+
+.schedule-table-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.schedule-table-scroll::-webkit-scrollbar-track {
+  background: #faf6f0;
+}
+
+.schedule-table-scroll::-webkit-scrollbar-thumb {
+  background-color: #d6c3b0;
+  border-radius: 999px;
+  border: 2px solid #faf6f0;
+}
+
+.schedule-table-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #be9e82;
 }
 
 .schedule-tab {
@@ -1169,9 +1272,13 @@ button {
 }
 
 .schedule-data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   background: var(--bg-cream-alt);
   color: var(--crimson-main);
   font-weight: 700;
+  box-shadow: inset 0 -1px 0 #e6dacb;
 }
 
 /* ================= SECTION 9: HỎI ĐÁP NHANH ================= */
@@ -1811,8 +1918,12 @@ button {
     font-size: 14.5px;
   }
 
-  .sport-card {
-    padding: 16px;
+  .sport-card-toggle {
+    padding: 14px 15px;
+  }
+
+  .sport-card-body {
+    padding: 0 15px 15px;
   }
 
   .sport-card-name {

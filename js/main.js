@@ -88,6 +88,39 @@
     });
   }
 
+  /* ================= 3B. COLLAPSIBLE SPORT RULES (BẤM VÀO MÔN NÀO XEM MÔN ĐÓ) ================= */
+  const sportCards = document.querySelectorAll(".sport-card");
+
+  function setSportCardOpen(card, open) {
+    if (!card) return;
+    const toggleBtn = card.querySelector(".sport-card-toggle");
+    const bodyEl = card.querySelector(".sport-card-body");
+    if (!toggleBtn || !bodyEl) return;
+    card.classList.toggle("is-open", open);
+    toggleBtn.setAttribute("aria-expanded", String(open));
+    bodyEl.hidden = !open;
+  }
+
+  sportCards.forEach(function (card) {
+    const toggleBtn = card.querySelector(".sport-card-toggle");
+    if (!toggleBtn) return;
+    toggleBtn.addEventListener("click", function () {
+      const willOpen = !card.classList.contains("is-open");
+      setSportCardOpen(card, willOpen);
+    });
+  });
+
+  document.querySelectorAll(".js-jump-sport").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      const targetId = (link.getAttribute("href") || "").replace(/^#/, "");
+      const targetCard = targetId ? document.getElementById(targetId) : null;
+      if (!targetCard) return;
+      event.preventDefault();
+      setSportCardOpen(targetCard, true);
+      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+
   /* ================= 4. LIVE GOOGLE SHEET ATHLETE LIST (READ-ONLY CSV) ================= */
   const scheduleTabs = document.querySelectorAll(".schedule-tab");
   const schedulePanel = document.getElementById("schedulePanel");
