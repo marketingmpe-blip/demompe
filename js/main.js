@@ -35,10 +35,7 @@
     });
 
     document.addEventListener("click", function (event) {
-      if (
-        !mobileNavDrawer.hidden &&
-        !siteHeader.contains(event.target)
-      ) {
+      if (!mobileNavDrawer.hidden && !siteHeader.contains(event.target)) {
         setMobileMenu(false);
       }
     });
@@ -72,110 +69,24 @@
   updateCountdown();
   window.setInterval(updateCountdown, 1000);
 
-  /* ================= 3. HYDRATE CONFIG (MAPS, CONTACTS, PRIZES, PDF) ================= */
-  function hydrateFromConfig() {
-    // Maps
-    const mapIframe = document.getElementById("googleMapIframe");
-    const mapDirBtn = document.getElementById("mapDirectionsBtn");
-    if (config.maps) {
-      if (mapIframe && config.maps.embedUrl) mapIframe.src = config.maps.embedUrl;
-      if (mapDirBtn && config.maps.directionsUrl) mapDirBtn.href = config.maps.directionsUrl;
-    }
-
-    // Contacts (Zalo)
-    function bindContact(elId, contactCfg) {
-      const el = document.getElementById(elId);
-      if (!el || !contactCfg) return;
-      if (contactCfg.display) el.textContent = contactCfg.display;
-      if (contactCfg.zaloPhone) {
-        const cleanPhone = String(contactCfg.zaloPhone).replace(/[^0-9]/g, "");
-        el.href = "https://zalo.me/" + cleanPhone;
-        el.target = "_blank";
-        el.rel = "noopener noreferrer";
-      } else {
-        el.addEventListener("click", function (e) {
-          e.preventDefault();
-        });
+  /* ================= 3. HYDRATE PRIZE IMAGES FROM CONFIG ================= */
+  if (config.prizeImages) {
+    document.querySelectorAll(".lucky-visual[data-prize-key]").forEach(function (box) {
+      const key = box.getAttribute("data-prize-key");
+      const src = config.prizeImages[key];
+      if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = box.closest(".lucky-card")?.querySelector(".lucky-name")?.textContent || "";
+        img.className = "lucky-photo";
+        img.loading = "lazy";
+        box.innerHTML = "";
+        box.appendChild(img);
       }
-    }
-
-    if (config.contacts) {
-      bindContact("contactNhatQuynh", config.contacts.nhatQuynh);
-      bindContact("contactThienTrang", config.contacts.thienTrang);
-    }
-
-    // Prize real images (if provided later in config.js)
-    if (config.prizeImages) {
-      document.querySelectorAll(".lucky-visual[data-prize-key]").forEach(function (box) {
-        const key = box.getAttribute("data-prize-key");
-        const src = config.prizeImages[key];
-        if (src) {
-          const img = document.createElement("img");
-          img.src = src;
-          img.alt = box.closest(".lucky-card")?.querySelector(".lucky-name")?.textContent || "";
-          img.className = "lucky-photo";
-          img.loading = "lazy";
-          box.innerHTML = "";
-          box.appendChild(img);
-        }
-      });
-    }
-
-    // Rules PDF download button
-    const pdfBtn = document.getElementById("downloadRulesPdfBtn");
-    if (pdfBtn) {
-      if (config.rulesPdfUrl) {
-        pdfBtn.href = config.rulesPdfUrl;
-        pdfBtn.target = "_blank";
-        pdfBtn.rel = "noopener noreferrer";
-        pdfBtn.setAttribute("download", "");
-      } else {
-        pdfBtn.addEventListener("click", function (e) {
-          e.preventDefault();
-          const theLeSection = document.getElementById("the-le");
-          if (theLeSection) {
-            theLeSection.scrollIntoView({ behavior: "smooth" });
-          }
-        });
-      }
-    }
-  }
-
-  hydrateFromConfig();
-
-  /* ================= 4. VENUE SVG FLOORPLAN FILTER ================= */
-  const floorplanSvg = document.getElementById("venueFloorplanSvg");
-  const filterBtns = document.querySelectorAll(".js-map-filter");
-  let activeFilter = null;
-
-  if (floorplanSvg && filterBtns.length) {
-    const zones = floorplanSvg.querySelectorAll(".map-zone");
-
-    filterBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const filter = btn.getAttribute("data-filter");
-        if (activeFilter === filter) {
-          activeFilter = null;
-          floorplanSvg.classList.remove("is-filtered");
-          filterBtns.forEach(function (b) { b.classList.remove("is-active"); });
-          zones.forEach(function (z) { z.classList.remove("is-highlighted"); });
-          return;
-        }
-
-        activeFilter = filter;
-        floorplanSvg.classList.add("is-filtered");
-        filterBtns.forEach(function (b) {
-          b.classList.toggle("is-active", b === btn);
-        });
-        zones.forEach(function (zone) {
-          const groups = (zone.getAttribute("data-groups") || "").split(/\s+/);
-          zone.classList.toggle("is-highlighted", groups.includes(filter));
-        });
-      });
     });
   }
 
-  /* ================= 5. SCHEDULE TABS (DANH SÁCH VĐV & LỊCH THI ĐẤU) ================= */
+  /* ================= 4. SCHEDULE TABS (DANH SÁCH VĐV & LỊCH THI ĐẤU) ================= */
   const scheduleTabs = document.querySelectorAll(".schedule-tab");
   const schedulePanel = document.getElementById("schedulePanel");
 
@@ -223,9 +134,10 @@
     });
   });
 
-  /* ================= 6. MODAL HELPERS ================= */
-  const sportDetailModal = document.getElementById("sportDetailModal");
+  /* ================= 5. MODAL HELPERS (LIGHTBOX SƠ ĐỒ & POPUP ĐĂNG KÝ) ================= */
+  const mapLightboxModal = document.getElementById("mapLightboxModal");
   const registerModal = document.getElementById("registerModal");
+  const venueMapZoomBtn = document.getElementById("venueMapZoomBtn");
 
   function openModal(modalEl) {
     if (!modalEl) return;
@@ -235,7 +147,7 @@
   }
 
   function closeAllModals() {
-    [sportDetailModal, registerModal].forEach(function (modalEl) {
+    [mapLightboxModal, registerModal].forEach(function (modalEl) {
       if (!modalEl) return;
       modalEl.hidden = true;
       modalEl.setAttribute("aria-hidden", "true");
@@ -243,11 +155,17 @@
     document.body.classList.remove("modal-open");
   }
 
+  if (venueMapZoomBtn && mapLightboxModal) {
+    venueMapZoomBtn.addEventListener("click", function () {
+      openModal(mapLightboxModal);
+    });
+  }
+
   document.querySelectorAll(".js-close-modal").forEach(function (btn) {
     btn.addEventListener("click", closeAllModals);
   });
 
-  [sportDetailModal, registerModal].forEach(function (backdrop) {
+  [mapLightboxModal, registerModal].forEach(function (backdrop) {
     if (!backdrop) return;
     backdrop.addEventListener("click", function (event) {
       if (event.target === backdrop) {
@@ -263,56 +181,7 @@
     }
   });
 
-  /* ================= 7. SPORT DETAIL MODAL ("bấm vào từng môn để xem chi tiết") ================= */
-  const sportModalCluster = document.getElementById("sportModalCluster");
-  const sportModalTitle = document.getElementById("sportModalTitle");
-  const sportModalBadge = document.getElementById("sportModalBadge");
-  const sportModalMeta = document.getElementById("sportModalMeta");
-  const sportModalRules = document.getElementById("sportModalRules");
-  const sportModalRegisterBtn = document.getElementById("sportModalRegisterBtn");
-
-  let selectedSportContext = null;
-
-  function openSportDetail(card) {
-    if (!card || !sportDetailModal) return;
-    const cluster = card.getAttribute("data-cluster");
-    const clusterLabel = card.getAttribute("data-cluster-label") || "";
-    const sportValue = card.getAttribute("data-sport-value") || "";
-    const title = card.querySelector(".sport-card-name")?.textContent || "";
-    const badge = card.querySelector(".sport-badge")?.textContent || "";
-    const metaHtml = card.querySelector(".sport-meta")?.innerHTML || "";
-    const bullets = Array.from(card.querySelectorAll(".sport-bullets li")).map(function (li) {
-      return li.textContent;
-    });
-
-    selectedSportContext = { cluster: cluster, sportValue: sportValue };
-
-    if (sportModalCluster) sportModalCluster.textContent = clusterLabel;
-    if (sportModalTitle) sportModalTitle.textContent = title;
-    if (sportModalBadge) sportModalBadge.textContent = badge;
-    if (sportModalMeta) sportModalMeta.innerHTML = metaHtml;
-    if (sportModalRules) {
-      sportModalRules.innerHTML = bullets
-        .map(function (b) { return "<li>" + escapeHtml(b) + "</li>"; })
-        .join("");
-    }
-
-    openModal(sportDetailModal);
-  }
-
-  document.querySelectorAll(".js-sport-card").forEach(function (card) {
-    card.addEventListener("click", function () {
-      openSportDetail(card);
-    });
-    card.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openSportDetail(card);
-      }
-    });
-  });
-
-  /* ================= 8. REGISTRATION POPUP + GOOGLE FORM SUBMIT ================= */
+  /* ================= 6. REGISTRATION POPUP + GOOGLE FORM SUBMIT ================= */
   const registerForm = document.getElementById("registerForm");
   const registerFormError = document.getElementById("registerFormError");
   const registerSuccessState = document.getElementById("registerSuccessState");
@@ -338,33 +207,15 @@
     sel.addEventListener("change", syncTeammateVisibility);
   });
 
-  function openRegisterModal(preselect) {
+  function openRegisterModal() {
     closeAllModals();
     setMobileMenu(false);
 
-    if (registerForm) {
-      registerForm.hidden = false;
-    }
-    if (registerSuccessState) {
-      registerSuccessState.hidden = true;
-    }
+    if (registerForm) registerForm.hidden = false;
+    if (registerSuccessState) registerSuccessState.hidden = true;
     if (registerFormError) {
       registerFormError.hidden = true;
       registerFormError.textContent = "";
-    }
-
-    if (preselect && preselect.cluster && preselect.sportValue) {
-      const selectMap = {
-        cum1: document.getElementById("regCum1"),
-        cum2: document.getElementById("regCum2"),
-        cum3: document.getElementById("regCum3"),
-        cum4: document.getElementById("regCum4")
-      };
-      const targetSelect = selectMap[preselect.cluster];
-      if (targetSelect) {
-        targetSelect.value = preselect.sportValue;
-        syncTeammateVisibility();
-      }
     }
 
     openModal(registerModal);
@@ -374,16 +225,8 @@
   }
 
   document.querySelectorAll(".js-open-register").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      openRegisterModal(null);
-    });
+    btn.addEventListener("click", openRegisterModal);
   });
-
-  if (sportModalRegisterBtn) {
-    sportModalRegisterBtn.addEventListener("click", function () {
-      openRegisterModal(selectedSportContext);
-    });
-  }
 
   function showFormError(msg) {
     if (!registerFormError) return;
@@ -407,7 +250,6 @@
   }
 
   function submitDirectToGoogleForm(url, params) {
-    // Sử dụng fetch no-cors để gửi trực tiếp vào Google Form endpoint
     return fetch(url, {
       method: "POST",
       mode: "no-cors",
@@ -479,7 +321,6 @@
       const gf = config.googleForm || {};
       const entries = gf.entries || {};
 
-      // Mode 1: Direct POST to Google Form
       if (gf.mode === "direct" && gf.formResponseUrl) {
         if (submitRegisterBtn) {
           submitRegisterBtn.disabled = true;
@@ -496,7 +337,7 @@
             syncTeammateVisibility();
           })
           .catch(function () {
-            showFormError("Không thể kết nối máy chủ Google Form. Vui lòng thử lại hoặc liên hệ BTC qua Zalo.");
+            showFormError("Không thể kết nối máy chủ Google Form. Vui lòng thử lại sau.");
           })
           .finally(function () {
             if (submitRegisterBtn) {
@@ -507,7 +348,6 @@
         return;
       }
 
-      // Mode 2: Prefill redirect to Google Form
       if (gf.mode === "prefill" && gf.viewFormUrl) {
         const params = buildGoogleFormParams(payload, entries);
         params.append("usp", "pp_url");
@@ -521,7 +361,6 @@
         return;
       }
 
-      // Mode 3: Demo mode (chưa gắn URL Google Form thật)
       renderSuccessScreen(
         payload,
         "Thông tin đăng ký đã được ghi nhận (chế độ xem trước — hãy gắn link Google Form trong js/config.js để gửi dữ liệu thật)."
