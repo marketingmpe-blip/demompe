@@ -6,12 +6,12 @@ Bộ mã nguồn được xây dựng bằng **HTML5 / CSS3 / JavaScript thuần
 
 ```text
 mpe-2027-landing/
-├── index.html                 # Trang chính (đầy đủ thể lệ 15 môn và sơ đồ chính thức)
+├── index.html                 # Trang chính (đầy đủ thể lệ 15 môn, sơ đồ chính thức, popup kết nối Google Form)
 ├── css/
 │   └── style.css              # Giao diện Desktop & Mobile responsive
 ├── js/
-│   ├── config.js              # FILE CẤU HÌNH (chỉnh sửa link Google Form, ảnh quà, lịch thi đấu tại đây)
-│   └── main.js                # Xử lý đếm ngược, popup đăng ký, phóng to sơ đồ, tab lịch thi đấu
+│   ├── config.js              # FILE CẤU HÌNH (đã gắn sẵn 2 link Google Form & Google Sheet cố định)
+│   └── main.js                # Đếm ngược, gửi Google Form theo nhánh, đọc live Google Sheet, phóng to sơ đồ
 ├── assets/
 │   └── images/
 │       ├── hero-desktop.jpg
@@ -25,7 +25,7 @@ mpe-2027-landing/
 
 ---
 
-## 2. Cách Deploy (Triển khai lên hosting / subdomain)
+## 2. Cách Deploy lên hosting / subdomain
 
 - **Hosting truyền thống / Subdomain (ví dụ `hoithao.mpe.com.vn` hoặc `event.mpe.com.vn`):**
   Giải nén file `.zip` và copy toàn bộ các file bên trong `mpe-2027-landing/` vào thư mục gốc (*Document Root*) của subdomain sao cho `index.html` nằm ngoài cùng. Bật HTTPS (SSL) cho subdomain.
@@ -34,35 +34,18 @@ mpe-2027-landing/
 
 ---
 
-## 3. Hướng dẫn kết nối Form Popup đăng ký với Google Form
+## 3. Liên kết Google Form & Google Sheet (Đã cấu hình sẵn)
 
-Mở file `js/config.js` và tìm mục `googleForm`:
-
-### Bước 1: Tạo Google Form gồm 10 câu hỏi (dạng Trả lời ngắn)
-1. Họ và tên
-2. Mã số nhân viên
-3. Phòng ban / Bộ phận
-4. Số điện thoại / Zalo
-5. Môn đăng ký Cụm 1
-6. Môn đăng ký Cụm 2
-7. Môn đăng ký Cụm 3
-8. Môn đăng ký Cụm 4
-9. Tên đồng đội (nếu có)
-10. Phương tiện di chuyển
-
-### Bước 2: Lấy mã `entry.xxxxxxx`
-1. Trong giao diện chỉnh sửa Google Form, bấm biểu tượng dấu ba chấm (`⋮`) góc trên bên phải → chọn **Nhận đường liên kết được điền trước** (*Get pre-filled link*).
-2. Điền thử giá trị dễ nhớ vào từng ô → bấm **Lấy đường liên kết** → **Sao chép đường liên kết**.
-3. Copy từng mã `entry.xxxxxxx` tương ứng điền vào mục `googleForm.entries` trong `js/config.js`.
-
-### Bước 3: Chọn chế độ gửi trong `js/config.js`
-- **`mode: "direct"` (Khuyên dùng):** Đổi đuôi `/viewform` thành `/formResponse` dán vào `formResponseUrl` (và tắt tùy chọn *"Yêu cầu đăng nhập / Giới hạn 1 lần trả lời"* trên Google Form). Nhân viên bấm gửi ngay trên popup là dữ liệu đổ thẳng về Google Form / Google Sheets.
-- **`mode: "prefill"`:** Dán link `/viewform` vào `viewFormUrl`. Trình duyệt sẽ mở tab Google Form điền sẵn thông tin để nhân viên xác nhận gửi.
+Trong `js/config.js` đã liên kết sẵn 2 đường dẫn cố định của chương trình:
+- **Gửi đăng ký (`googleForm`):** Popup trên web khớp đủ 18 câu hỏi (24 phòng ban, tên đồng đội, vợt Pickleball/Cầu lông, tên bài hát Giọng ca vàng) và gửi trực tiếp về Google Form (`mode: "direct"`).
+- **Đọc danh sách VĐV (`googleSheet`):** Mục *Danh sách VĐV & lịch thi đấu* tự động đọc tab `Form Responses 1` từ Google Sheet công khai để hiển thị theo từng cụm (**Cụm 1 – Cụm 4**), tuyệt đối **không hiển thị cột Số điện thoại/Zalo**.
+  - Mặc định `requireApprovalColumnT: false` (hiển thị ngay danh sách đã đăng ký).
+  - Nếu BTC muốn bật duyệt theo cột `T` (`Column 19`) trên Sheet, chỉ cần đổi `requireApprovalColumnT: true` trong `js/config.js` — khi đó chỉ các dòng có chữ `Đã duyệt` hoặc `OK` ở cột `T` mới hiển thị trên web.
 
 ---
 
-## 4. Thay ảnh phần quà & cập nhật Danh sách VĐV
+## 4. Thay ảnh phần quà & cập nhật tab Kết quả
 
-Tất cả đều chỉnh trong **1 file duy nhất `js/config.js`**:
-- **Ảnh phần quà rút thăm:** Đặt ảnh vào `assets/images/prizes/` rồi điền tên file vào mục `prizeImages` (ví dụ: `dacBiet: "assets/images/prizes/may-giat.png"`).
-- **Danh sách VĐV & lịch thi đấu (trước ngày 10/01/2027):** Thêm dữ liệu vào mảng `athleteSchedule["cum-1"]`, `["cum-2"]`, `["cum-3"]`, `["cum-4"]`, `["ket-qua"]` theo mẫu sẵn có trong `js/config.js`.
+Chỉnh trực tiếp trong `js/config.js`:
+- **Ảnh phần quà rút thăm:** Đặt ảnh vào `assets/images/prizes/` rồi điền tên file vào mục `prizeImages`.
+- **Tab Kết quả:** Điền danh sách kết quả vào mảng `athleteSchedule["ket-qua"]` theo mẫu sẵn có.

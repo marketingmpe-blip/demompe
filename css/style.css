@@ -851,11 +851,26 @@ button {
 }
 
 .sport-bullets {
+  list-style: none;
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
   color: var(--text-body);
   font-size: 13.5px;
   line-height: 1.6;
+}
+
+.sport-bullets li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.sport-bullets li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--crimson-main);
+  font-weight: 700;
 }
 
 .sport-bullets li + li {
@@ -1011,9 +1026,18 @@ button {
   background: var(--bg-cream);
   border: 1px solid var(--border-warm);
   border-radius: var(--radius-md);
-  padding: 28px 24px;
+  padding: 24px 22px;
   text-align: center;
   box-shadow: var(--shadow-xs);
+}
+
+.schedule-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin-bottom: 18px;
 }
 
 .schedule-tabs {
@@ -1021,14 +1045,55 @@ button {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 22px;
+}
+
+.btn-refresh-sheet {
+  border: 1px solid var(--border-warm);
+  background: var(--bg-white);
+  color: var(--crimson-main);
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.btn-refresh-sheet:hover:not(:disabled) {
+  background: var(--crimson-main);
+  border-color: var(--crimson-main);
+  color: #ffffff;
+}
+
+.btn-refresh-sheet:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.schedule-count-line {
+  margin: 0 0 12px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.schedule-count-line strong {
+  color: var(--crimson-main);
+}
+
+.schedule-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-sm);
+  background: var(--bg-white);
 }
 
 .schedule-tab {
   border: 1px solid var(--border-warm);
   background: var(--bg-white);
   color: var(--text-body);
-  padding: 8px 18px;
+  padding: 8px 16px;
   border-radius: var(--radius-pill);
   font-size: 13.5px;
   font-weight: 600;
@@ -1062,19 +1127,45 @@ button {
 
 .schedule-data-table {
   width: 100%;
+  min-width: 580px;
   border-collapse: collapse;
   text-align: left;
-  margin-top: 8px;
   background: var(--bg-white);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
 }
 
 .schedule-data-table th,
 .schedule-data-table td {
-  padding: 11px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid #f0e6da;
-  font-size: 13.5px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.schedule-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.schedule-data-table tbody tr:nth-child(even) {
+  background: #fdfaf6;
+}
+
+.col-stt {
+  width: 48px;
+  text-align: center;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sport-tag-inline {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: #fdf1f1;
+  border: 1px solid #f2d0d2;
+  color: var(--crimson-main);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .schedule-data-table th {
@@ -1350,6 +1441,45 @@ button {
   margin-bottom: 6px;
 }
 
+.cluster-subfields {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e6dacb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cluster-subfields[hidden] {
+  display: none;
+}
+
+.cluster-subfields label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-body);
+  margin-top: 4px;
+}
+
+.cluster-subfields input,
+.cluster-subfields select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid #dfd3c3;
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 13.5px;
+}
+
+.cluster-subfields input:focus,
+.cluster-subfields select:focus {
+  outline: none;
+  border-color: var(--crimson-main);
+  box-shadow: 0 0 0 3px rgba(179, 18, 27, 0.12);
+}
+
 .form-error {
   margin: 14px 0 0;
   padding: 10px 14px;
@@ -1514,59 +1644,63 @@ button {
   }
 
   .hero-content {
-    padding: 0 16px 14px;
-    margin-top: -12px;
-  }
-
-  .hero-date-loc {
-    font-size: 12px;
-    letter-spacing: 0.7px;
-    line-height: 1.5;
-    margin-bottom: 14px;
+    padding: 0 16px 10px;
+    margin-top: -14px;
   }
 
   .countdown-block {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
+  }
+
+  .countdown-label {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    margin-bottom: 6px;
   }
 
   .countdown-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    gap: 6px;
     width: 100%;
-    max-width: 340px;
+    max-width: 288px;
     margin: 0 auto;
   }
 
   .countdown-box {
     min-width: 0;
-    padding: 10px 4px 8px;
+    padding: 8px 4px 6px;
+    border-radius: 8px;
   }
 
   .countdown-value {
-    font-size: 22px;
+    font-size: 19px;
   }
 
   .countdown-unit {
-    font-size: 9.5px;
+    font-size: 8.5px;
+    margin-top: 2px;
   }
 
   .hero-actions {
-    flex-direction: column;
-    gap: 10px;
-    max-width: 300px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    max-width: 310px;
     margin: 0 auto;
   }
 
   .hero-actions .btn-gold,
   .hero-actions .btn-outline-light {
-    width: 100%;
-    min-height: 46px;
+    flex: 1 1 0;
+    min-height: 40px;
+    padding: 9px 10px;
+    font-size: 12px;
   }
 
   .hero-deadline {
-    font-size: 12px;
-    margin-top: 12px;
+    font-size: 11px;
+    margin-top: 9px;
   }
 
   .hero-mobile-bottom {

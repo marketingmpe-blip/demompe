@@ -1,61 +1,64 @@
 /**
  * CẤU HÌNH LANDING PAGE HỘI THAO & TẤT NIÊN MPE 2027
  * ------------------------------------------------------------------
- * File này tách riêng các cấu hình (Google Form, hình ảnh quà tặng,
- * danh sách VĐV) để khách hàng / IT MPE dễ dàng tự cập nhật mà không
- * cần chỉnh sửa mã nguồn giao diện.
+ * Đã liên kết sẵn với 2 đường dẫn cố định Google Form & Google Sheet
+ * của chương trình (chỉ đọc dữ liệu công khai, không thay đổi cấu trúc
+ * của 2 link gốc).
  */
 window.MPE_CONFIG = {
   // 1. Thời gian đếm ngược đến ngày sự kiện (ISO 8601, múi giờ Việt Nam +07:00)
   eventStartISO: "2027-01-16T06:00:00+07:00",
 
-  // 2. Cấu hình gửi Form Popup đăng ký sang Google Form
+  // 2. Liên kết cố định Google Form đăng ký (12 phần rẽ nhánh / 18 câu hỏi)
   googleForm: {
-    // Chế độ gửi:
-    // - "direct": Gửi trực tiếp từ popup vào Google Form (đổ tự động vào Google Sheets)
-    // - "prefill": Mở Google Form với dữ liệu đã điền sẵn để người dùng bấm Gửi xác nhận
-    // - "demo": Chế độ chạy thử khi chưa gắn link Google Form thật
-    mode: "demo",
-
-    // URL formResponse khi dùng mode "direct"
-    // Ví dụ: "https://docs.google.com/forms/d/e/1FAIpQLSeXXXXXXX/formResponse"
-    formResponseUrl: "",
-
-    // URL viewform khi dùng mode "prefill"
-    // Ví dụ: "https://docs.google.com/forms/d/e/1FAIpQLSeXXXXXXX/viewform"
-    viewFormUrl: "",
-
-    // Mã entry.xxxxxxx tương ứng từng câu hỏi trong Google Form
-    // (Xem hướng dẫn lấy mã entry trong file HUONG_DAN_BAN_GIAO.md)
+    mode: "direct",
+    formResponseUrl:
+      "https://docs.google.com/forms/d/e/1FAIpQLSdzlLigUVomai7zLA6nMagQOgWXsLIX2gWBMOlQfn70EZAUyQ/formResponse",
+    viewFormUrl:
+      "https://docs.google.com/forms/d/e/1FAIpQLSdzlLigUVomai7zLA6nMagQOgWXsLIX2gWBMOlQfn70EZAUyQ/viewform",
     entries: {
-      fullName: "entry.1000001",       // Họ và tên
-      employeeId: "entry.1000002",     // Mã số nhân viên
-      department: "entry.1000003",     // Phòng ban
-      phone: "entry.1000004",          // Số điện thoại / Zalo
-      cum1: "entry.1000005",           // Môn đăng ký Cụm 1
-      cum2: "entry.1000006",           // Môn đăng ký Cụm 2
-      cum3: "entry.1000007",           // Môn đăng ký Cụm 3
-      cum4: "entry.1000008",           // Môn đăng ký Cụm 4
-      teammate: "entry.1000009",       // Tên đồng đội (nếu có)
-      transport: "entry.1000010"       // Phương tiện di chuyển
+      fullName: "entry.2092238618",            // HỌ VÀ TÊN
+      phone: "entry.1134872803",               // SỐ ĐIỆN THOẠI/SỐ ZALO (chỉ số)
+      employeeId: "entry.1556369182",          // MÃ SỐ NHÂN VIÊN
+      department: "entry.479301265",           // BỘ PHẬN PHÒNG BAN (24 lựa chọn)
+      cum1: "entry.1654063184",                // CỤM 1
+      pickleballTeammate: "entry.230879515",   // Đồng đội Pickleball
+      pickleballRacket: "entry.1340391589",    // Vợt Pickleball
+      cum2: "entry.1148831708",                // CỤM 2
+      singingDept: "entry.1103239891",         // Đại diện phòng ban (Giọng ca vàng)
+      singingSong: "entry.85659574",           // Tên bài hát (Giọng ca vàng)
+      bidaLibreTeammate: "entry.246398654",    // Đồng đội Bida Libre
+      cum3: "entry.2033190357",                // CỤM 3
+      bidaPoolTeammate: "entry.339267348",     // Đồng đội Bida Pool
+      banhLacTeammate: "entry.1887625679",     // Đồng đội Banh lắc
+      cum4: "entry.1385615531",                // CỤM 4
+      tennisTeammate: "entry.1121102240",      // Đồng đội Tennis
+      cauLongTeammate: "entry.1582451381",     // Đồng đội Cầu lông
+      cauLongRacket: "entry.1013012385"        // Vợt Cầu lông
     }
   },
 
-  // 3. Hình ảnh phần quà rút thăm trúng thưởng
-  // Khi có ảnh thật, lưu vào thư mục assets/images/prizes/ và điền đường dẫn vào đây.
-  // Để trống "" sẽ giữ nguyên biểu tượng gọn gàng như bản demo.
-  prizeImages: {
-    dacBiet: "",     // Ví dụ: "assets/images/prizes/may-giat.png"
-    giaiNhat: "",    // Ví dụ: "assets/images/prizes/tivi-samsung-43.png"
-    giaiNhi: "",     // Ví dụ: "assets/images/prizes/noi-chien-locknlock.png"
-    giaiBa: "",      // Ví dụ: "assets/images/prizes/noi-com-sharp.png"
-    giaiTu: "",      // Ví dụ: "assets/images/prizes/quat-dung.png"
-    khuyenKhich: ""  // Ví dụ: "assets/images/prizes/den-ban-mpe-tl5.png"
+  // 3. Liên kết cố định Google Sheet (chỉ đọc để hiển thị Danh sách VĐV lên web)
+  googleSheet: {
+    csvUrl:
+      "https://docs.google.com/spreadsheets/d/1aSOs8M5ZcGFAU-XMGpqD6RnC8bJHhpOi4xOpupHYsI4/gviz/tq?tqx=out:csv&sheet=Form%20Responses%201",
+    // Đặt true nếu muốn chỉ hiển thị các dòng đã gõ "Đã duyệt" (hoặc "OK") ở cột T (Column 19)
+    // Đặt false để tự động hiển thị ngay tất cả VĐV đã đăng ký trong Sheet
+    requireApprovalColumnT: false
   },
 
-  // 4. Danh sách VĐV & Lịch thi đấu (Cập nhật trước ngày 10/01/2027)
-  // Khi chưa có dữ liệu (mảng rỗng []), trang sẽ hiển thị thông báo mặc định.
-  // Khi cần cập nhật, thêm các mục dạng: { time: "09h00", sport: "Bóng đá nữ", match: "Đội A vs Đội B", venue: "Sân bóng đá Xuyên Á" }
+  // 4. Hình ảnh phần quà rút thăm trúng thưởng
+  // Khi có ảnh thật, lưu vào assets/images/prizes/ và điền đường dẫn vào đây.
+  prizeImages: {
+    dacBiet: "",
+    giaiNhat: "",
+    giaiNhi: "",
+    giaiBa: "",
+    giaiTu: "",
+    khuyenKhich: ""
+  },
+
+  // 5. Dữ liệu tĩnh cho tab Kết quả (hoặc dự phòng khi không kết nối được Google Sheet)
   athleteSchedule: {
     "cum-1": [],
     "cum-2": [],

@@ -2,6 +2,8 @@
   "use strict";
 
   const config = window.MPE_CONFIG || {};
+  const GIONG_CA_VANG_VALUE =
+    "GIỌNG CA VÀNG (thi sơ loại buổi sáng, 5 người vào chung kết sẽ diễn lúc 18h00 - 21h00)";
 
   /* ================= 1. STICKY HEADER & MOBILE MENU ================= */
   const siteHeader = document.getElementById("siteHeader");
@@ -86,40 +88,310 @@
     });
   }
 
-  /* ================= 4. SCHEDULE TABS (DANH SÁCH VĐV & LỊCH THI ĐẤU) ================= */
+  /* ================= 4. LIVE GOOGLE SHEET ATHLETE LIST (READ-ONLY CSV) ================= */
   const scheduleTabs = document.querySelectorAll(".schedule-tab");
   const schedulePanel = document.getElementById("schedulePanel");
+  const refreshSheetBtn = document.getElementById("refreshSheetBtn");
+
+  const baseTabLabels = {
+    "cum-1": "Cụm 1",
+    "cum-2": "Cụm 2",
+    "cum-3": "Cụm 3",
+    "cum-4": "Cụm 4",
+    "ket-qua": "Kết quả"
+  };
+
+  let activeTabKey = "cum-1";
+  let liveSheetData = {
+    "cum-1": [],
+    "cum-2": [],
+    "cum-3": [],
+    "cum-4": [],
+    "ket-qua": []
+  };
+  let sheetLoaded = false;
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          field += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        row.push(field.trim());
+        field = "";
+      } else if (ch === "\r" && next === "\n") {
+        row.push(field.trim());
+        rows.push(row);
+        row = [];
+        field = "";
+        i++;
+      } else if (ch === "\n") {
+        row.push(field.trim());
+        rows.push(row);
+        row = [];
+        field = "";
+      } else {
+        field += ch;
+      }
+    }
+
+    if (field.length > 0 || row.length > 0) {
+      row.push(field.trim());
+      rows.push(row);
+    }
+
+    return rows;
+  }
+
+  function isParticipating(val) {
+    if (!val) return false;
+    const upper = val.trim().toUpperCase();
+    return upper.length > 0 && !upper.startsWith("KHÔNG THAM GIA");
+  }
+
+  function cleanSportName(raw) {
+    if (!raw) return "";
+    const trimmed = raw.trim();
+    if (trimmed.toUpperCase().startsWith("GIỌNG CA VÀNG")) {
+      return "Giọng ca vàng MPE";
+    }
+    const map = {
+      "BÓNG ĐÁ NỮ": "Bóng đá nữ",
+      "PICKLE BALL": "Pickleball",
+      "GOLF": "Đánh golf",
+      "BÓNG RỔ": "Bóng rổ",
+      "BÓNG BÀN": "Bóng bàn",
+      "BIDA LIBRE": "Bida Libre",
+      "CỜ TƯỚNG": "Cờ tướng",
+      "BIDA POOL": "Bida Pool",
+      "BANH LẮC": "Banh lắc",
+      "CỜ VUA": "Cờ vua",
+      "NÂNG TẠ/HÍT XÀ/HÍT ĐẤT": "Nâng tạ / Hít xà / Hít đất",
+      "BÓNG ĐÁ NAM": "Bóng đá nam",
+      "CẦU LÔNG": "Cầu lông",
+      "TENNIS": "Tennis"
+    };
+    return map[trimmed.toUpperCase()] || trimmed;
+  }
+
+  function formatNote(prefix, rawVal) {
+    const v = (rawVal || "").trim();
+    if (!v || v.toUpperCase() === "KHÔNG" || v.toUpperCase() === "KHONG") {
+      return prefix === "Đồng đội" ? "BTC ghép cặp" : "";
+    }
+    return prefix + ": " + v;
+  }
+
+  function isRowApproved(row) {
+    const requireApproval = Boolean(config.googleSheet && config.googleSheet.requireApprovalColumnT);
+    if (!requireApproval) return true;
+    const status = String(row[19] || "").trim().toLowerCase();
+    return status.includes("duyệt") || status === "ok" || status === "x" || status === "1" || status === "true";
+  }
+
+  function updateTabCounts() {
+    scheduleTabs.forEach(function (btn) {
+      const key = btn.getAttribute("data-tab");
+      const base = baseTabLabels[key] || key;
+      const list = liveSheetData[key] || [];
+      btn.textContent = list.length > 0 ? base + " (" + list.length + ")" : base;
+    });
+  }
 
   function renderScheduleTab(tabKey) {
     if (!schedulePanel) return;
-    const rows = (config.athleteSchedule && config.athleteSchedule[tabKey]) || [];
+    activeTabKey = tabKey;
 
-    if (!rows.length) {
+    const sheetRows = liveSheetData[tabKey] || [];
+    const fallbackRows = (config.athleteSchedule && config.athleteSchedule[tabKey]) || [];
+
+    if (sheetRows.length > 0) {
+      const tbodyHtml = sheetRows
+        .map(function (item, idx) {
+          return (
+            "<tr>" +
+            '<td class="col-stt">' + (idx + 1) + "</td>" +
+            '<td class="col-name"><strong>' + escapeHtml(item.name) + "</strong></td>" +
+            '<td class="col-dept">' + escapeHtml(item.department) + "</td>" +
+            '<td class="col-sport"><span class="sport-tag-inline">' + escapeHtml(item.sport) + "</span></td>" +
+            '<td class="col-note">' + escapeHtml(item.note || "–") + "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+
       schedulePanel.innerHTML =
-        '<h3 class="schedule-status-title">Cập nhật trước ngày 10/01/2027</h3>' +
-        '<p class="schedule-status-desc">Danh sách vận động viên, kết quả bốc thăm chia cặp và giờ thi đấu chi tiết từng cụm sẽ được đăng tại đây.</p>';
+        '<p class="schedule-count-line">Tổng số đăng ký ' +
+        escapeHtml(baseTabLabels[tabKey] || "") +
+        ": <strong>" +
+        sheetRows.length +
+        "</strong> vận động viên</p>" +
+        '<div class="schedule-table-scroll">' +
+        '<table class="schedule-data-table">' +
+        "<thead><tr><th>STT</th><th>Họ và tên</th><th>Bộ phận / Phòng ban</th><th>Môn thi</th><th>Đồng đội / Ghi chú</th></tr></thead>" +
+        "<tbody>" +
+        tbodyHtml +
+        "</tbody>" +
+        "</table>" +
+        "</div>";
       return;
     }
 
-    const tableRowsHtml = rows
-      .map(function (row) {
-        return (
-          "<tr>" +
-          "<td>" + escapeHtml(row.time || "") + "</td>" +
-          "<td>" + escapeHtml(row.sport || "") + "</td>" +
-          "<td>" + escapeHtml(row.match || "") + "</td>" +
-          "<td>" + escapeHtml(row.venue || "") + "</td>" +
-          "</tr>"
-        );
-      })
-      .join("");
+    if (fallbackRows.length > 0) {
+      const tableRowsHtml = fallbackRows
+        .map(function (row) {
+          return (
+            "<tr>" +
+            "<td>" + escapeHtml(row.time || "") + "</td>" +
+            "<td>" + escapeHtml(row.sport || "") + "</td>" +
+            "<td>" + escapeHtml(row.match || "") + "</td>" +
+            "<td>" + escapeHtml(row.venue || "") + "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+
+      schedulePanel.innerHTML =
+        '<div class="schedule-table-scroll">' +
+        '<table class="schedule-data-table">' +
+        "<thead><tr><th>Giờ</th><th>Môn thi</th><th>Trận đấu / VĐV</th><th>Địa điểm</th></tr></thead>" +
+        "<tbody>" + tableRowsHtml + "</tbody>" +
+        "</table></div>";
+      return;
+    }
 
     schedulePanel.innerHTML =
-      '<div style="overflow-x:auto">' +
-      '<table class="schedule-data-table">' +
-      "<thead><tr><th>Giờ</th><th>Môn thi</th><th>Trận đấu / VĐV</th><th>Địa điểm</th></tr></thead>" +
-      "<tbody>" + tableRowsHtml + "</tbody>" +
-      "</table></div>";
+      '<h3 class="schedule-status-title">Cập nhật trước ngày 10/01/2027</h3>' +
+      '<p class="schedule-status-desc">Danh sách vận động viên, kết quả bốc thăm chia cặp và giờ thi đấu chi tiết từng cụm sẽ được đăng tại đây.</p>';
+  }
+
+  function loadAthletesFromGoogleSheet(forceRefresh) {
+    const csvUrl = config.googleSheet && config.googleSheet.csvUrl;
+    if (!csvUrl) {
+      renderScheduleTab(activeTabKey);
+      return;
+    }
+
+    if (refreshSheetBtn) {
+      refreshSheetBtn.disabled = true;
+      refreshSheetBtn.textContent = "Đang tải...";
+    }
+
+    const fetchUrl = forceRefresh
+      ? csvUrl + (csvUrl.includes("?") ? "&" : "?") + "_t=" + Date.now()
+      : csvUrl;
+
+    fetch(fetchUrl, { method: "GET", mode: "cors" })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        return resp.text();
+      })
+      .then(function (csvText) {
+        const rows = parseCsv(csvText);
+        const grouped = {
+          "cum-1": [],
+          "cum-2": [],
+          "cum-3": [],
+          "cum-4": [],
+          "ket-qua": []
+        };
+
+        // Bỏ dòng tiêu đề (row 0); TUYỆT ĐỐI không đọc/hiển thị cột C (index 2: SĐT/Zalo)
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const fullName = (r[1] || "").trim();
+          const department = (r[4] || "").trim();
+          if (!fullName || !isRowApproved(r)) continue;
+
+          // Cụm 1 (col F = 5; Pickleball teammate col G = 6)
+          if (isParticipating(r[5])) {
+            const sport1 = cleanSportName(r[5]);
+            const isPickle = r[5].toUpperCase().includes("PICKLE");
+            grouped["cum-1"].push({
+              name: fullName,
+              department: department,
+              sport: sport1,
+              note: isPickle ? formatNote("Đồng đội", r[6]) : ""
+            });
+          }
+
+          // Cụm 2 (col H = 7; Bài hát col I = 8; Bida Libre teammate col J = 9)
+          if (isParticipating(r[7])) {
+            const sport2 = cleanSportName(r[7]);
+            const upper2 = r[7].toUpperCase();
+            let note2 = "";
+            if (upper2.includes("GIỌNG CA VÀNG")) {
+              note2 = formatNote("Bài hát", r[8]);
+            } else if (upper2.includes("BIDA LIBRE")) {
+              note2 = formatNote("Đồng đội", r[9]);
+            }
+            grouped["cum-2"].push({
+              name: fullName,
+              department: department,
+              sport: sport2,
+              note: note2
+            });
+          }
+
+          // Cụm 3 (col K = 10; Bida Pool / Banh lắc teammate col L=11, M=12)
+          if (isParticipating(r[10])) {
+            const sport3 = cleanSportName(r[10]);
+            const upper3 = r[10].toUpperCase();
+            const isDoubles3 = upper3.includes("BIDA POOL") || upper3.includes("BANH LẮC");
+            grouped["cum-3"].push({
+              name: fullName,
+              department: department,
+              sport: sport3,
+              note: isDoubles3 ? formatNote("Đồng đội", r[11] || r[12]) : ""
+            });
+          }
+
+          // Cụm 4 (col N = 13; Cầu lông / Tennis teammate col O=14, P=15)
+          if (isParticipating(r[13])) {
+            const sport4 = cleanSportName(r[13]);
+            const upper4 = r[13].toUpperCase();
+            const isDoubles4 = upper4.includes("CẦU LÔNG") || upper4.includes("TENNIS");
+            grouped["cum-4"].push({
+              name: fullName,
+              department: department,
+              sport: sport4,
+              note: isDoubles4 ? formatNote("Đồng đội", r[14] || r[15]) : ""
+            });
+          }
+        }
+
+        liveSheetData = grouped;
+        sheetLoaded = true;
+        updateTabCounts();
+        renderScheduleTab(activeTabKey);
+      })
+      .catch(function () {
+        if (!sheetLoaded) {
+          renderScheduleTab(activeTabKey);
+        }
+      })
+      .finally(function () {
+        if (refreshSheetBtn) {
+          refreshSheetBtn.disabled = false;
+          refreshSheetBtn.textContent = "Làm mới danh sách";
+        }
+      });
   }
 
   scheduleTabs.forEach(function (tabBtn) {
@@ -133,6 +405,14 @@
       renderScheduleTab(tabKey);
     });
   });
+
+  if (refreshSheetBtn) {
+    refreshSheetBtn.addEventListener("click", function () {
+      loadAthletesFromGoogleSheet(true);
+    });
+  }
+
+  loadAthletesFromGoogleSheet(false);
 
   /* ================= 5. MODAL HELPERS (LIGHTBOX SƠ ĐỒ & POPUP ĐĂNG KÝ) ================= */
   const mapLightboxModal = document.getElementById("mapLightboxModal");
@@ -181,30 +461,44 @@
     }
   });
 
-  /* ================= 6. REGISTRATION POPUP + GOOGLE FORM SUBMIT ================= */
+  /* ================= 6. REGISTRATION POPUP -> FIXED GOOGLE FORM ================= */
   const registerForm = document.getElementById("registerForm");
   const registerFormError = document.getElementById("registerFormError");
   const registerSuccessState = document.getElementById("registerSuccessState");
   const registerSuccessMsg = document.getElementById("registerSuccessMsg");
   const registerSummaryBox = document.getElementById("registerSummaryBox");
-  const teammateFieldWrap = document.getElementById("teammateFieldWrap");
-  const clusterSelects = document.querySelectorAll(".js-cluster-select");
   const submitRegisterBtn = document.getElementById("submitRegisterBtn");
 
-  function syncTeammateVisibility() {
-    if (!teammateFieldWrap) return;
-    let hasDoubles = false;
-    clusterSelects.forEach(function (sel) {
-      const selectedOpt = sel.options[sel.selectedIndex];
-      if (selectedOpt && selectedOpt.getAttribute("data-doubles") === "true") {
-        hasDoubles = true;
-      }
-    });
-    teammateFieldWrap.hidden = !hasDoubles;
+  const regCum1 = document.getElementById("regCum1");
+  const regCum2 = document.getElementById("regCum2");
+  const regCum3 = document.getElementById("regCum3");
+  const regCum4 = document.getElementById("regCum4");
+
+  const subPickleball = document.getElementById("subPickleball");
+  const subBidaLibre = document.getElementById("subBidaLibre");
+  const subGiongCaVang = document.getElementById("subGiongCaVang");
+  const subBidaPool = document.getElementById("subBidaPool");
+  const subBanhLac = document.getElementById("subBanhLac");
+  const subCauLong = document.getElementById("subCauLong");
+  const subTennis = document.getElementById("subTennis");
+
+  function syncConditionalSubfields() {
+    const c1 = regCum1 ? regCum1.value : "";
+    const c2 = regCum2 ? regCum2.value : "";
+    const c3 = regCum3 ? regCum3.value : "";
+    const c4 = regCum4 ? regCum4.value : "";
+
+    if (subPickleball) subPickleball.hidden = c1 !== "PICKLE BALL";
+    if (subBidaLibre) subBidaLibre.hidden = c2 !== "BIDA LIBRE";
+    if (subGiongCaVang) subGiongCaVang.hidden = c2 !== GIONG_CA_VANG_VALUE;
+    if (subBidaPool) subBidaPool.hidden = c3 !== "BIDA POOL";
+    if (subBanhLac) subBanhLac.hidden = c3 !== "BANH LẮC";
+    if (subCauLong) subCauLong.hidden = c4 !== "CẦU LÔNG";
+    if (subTennis) subTennis.hidden = c4 !== "TENNIS";
   }
 
-  clusterSelects.forEach(function (sel) {
-    sel.addEventListener("change", syncTeammateVisibility);
+  [regCum1, regCum2, regCum3, regCum4].forEach(function (sel) {
+    if (sel) sel.addEventListener("change", syncConditionalSubfields);
   });
 
   function openRegisterModal() {
@@ -217,6 +511,7 @@
       registerFormError.hidden = true;
       registerFormError.textContent = "";
     }
+    syncConditionalSubfields();
 
     openModal(registerModal);
     window.setTimeout(function () {
@@ -234,39 +529,77 @@
     registerFormError.hidden = false;
   }
 
-  function buildGoogleFormParams(payload, entries) {
+  function normalizeTeammate(val) {
+    const v = (val || "").trim();
+    return v.length >= 2 ? v : "KHÔNG";
+  }
+
+  function buildFormSubmissionParams(payload, entries) {
     const params = new URLSearchParams();
-    if (entries.fullName) params.append(entries.fullName, payload.fullName);
-    if (entries.employeeId) params.append(entries.employeeId, payload.employeeId);
-    if (entries.department) params.append(entries.department, payload.department);
-    if (entries.phone) params.append(entries.phone, payload.phone);
-    if (entries.cum1) params.append(entries.cum1, payload.cum1 || "Không đăng ký");
-    if (entries.cum2) params.append(entries.cum2, payload.cum2 || "Không đăng ký");
-    if (entries.cum3) params.append(entries.cum3, payload.cum3 || "Không đăng ký");
-    if (entries.cum4) params.append(entries.cum4, payload.cum4 || "Không đăng ký");
-    if (entries.teammate) params.append(entries.teammate, payload.teammate || "");
-    if (entries.transport) params.append(entries.transport, payload.transport);
+    const pages = [0, 1];
+
+    // Page 0: Thông tin cơ bản
+    params.append(entries.fullName, payload.fullName);
+    params.append(entries.phone, payload.phone);
+    params.append(entries.employeeId, payload.employeeId);
+    params.append(entries.department, payload.department);
+
+    // Page 1: Cụm 1 (+ Page 2 nếu Pickleball)
+    params.append(entries.cum1, payload.cum1);
+    if (payload.cum1 === "PICKLE BALL") {
+      pages.push(2);
+      params.append(entries.pickleballTeammate, payload.pickleballTeammate);
+      params.append(entries.pickleballRacket, payload.pickleballRacket);
+    }
+
+    // Page 3: Cụm 2 (+ Page 4 nếu Giọng ca vàng, + Page 5 nếu Bida Libre)
+    pages.push(3);
+    params.append(entries.cum2, payload.cum2);
+    if (payload.cum2 === GIONG_CA_VANG_VALUE) {
+      pages.push(4);
+      if (payload.singingDept) {
+        params.append(entries.singingDept, payload.singingDept);
+      }
+      params.append(entries.singingSong, payload.singingSong);
+    } else if (payload.cum2 === "BIDA LIBRE") {
+      pages.push(5);
+      params.append(entries.bidaLibreTeammate, payload.bidaLibreTeammate);
+    }
+
+    // Page 6: Cụm 3 (+ Page 7 nếu Bida Pool, + Page 8 nếu Banh lắc)
+    pages.push(6);
+    params.append(entries.cum3, payload.cum3);
+    if (payload.cum3 === "BIDA POOL") {
+      pages.push(7);
+      params.append(entries.bidaPoolTeammate, payload.bidaPoolTeammate);
+    } else if (payload.cum3 === "BANH LẮC") {
+      pages.push(8);
+      params.append(entries.banhLacTeammate, payload.banhLacTeammate);
+    }
+
+    // Page 9: Cụm 4 (+ Page 10 nếu Tennis, + Page 11 nếu Cầu lông)
+    pages.push(9);
+    params.append(entries.cum4, payload.cum4);
+    if (payload.cum4 === "TENNIS") {
+      pages.push(10);
+      params.append(entries.tennisTeammate, payload.tennisTeammate);
+    } else if (payload.cum4 === "CẦU LÔNG") {
+      pages.push(11);
+      params.append(entries.cauLongTeammate, payload.cauLongTeammate);
+      params.append(entries.cauLongRacket, payload.cauLongRacket);
+    }
+
+    params.append("fvv", "1");
+    params.append("pageHistory", pages.join(","));
     return params;
   }
 
-  function submitDirectToGoogleForm(url, params) {
-    return fetch(url, {
-      method: "POST",
-      mode: "no-cors",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
-      },
-      body: params.toString()
-    });
-  }
-
   function renderSuccessScreen(payload, message) {
-    const chosenSports = [
-      payload.cum1 ? "Cụm 1: " + payload.cum1 : null,
-      payload.cum2 ? "Cụm 2: " + payload.cum2 : null,
-      payload.cum3 ? "Cụm 3: " + payload.cum3 : null,
-      payload.cum4 ? "Cụm 4: " + payload.cum4 : null
-    ].filter(Boolean);
+    const chosenSports = [];
+    if (isParticipating(payload.cum1)) chosenSports.push("Cụm 1: " + cleanSportName(payload.cum1));
+    if (isParticipating(payload.cum2)) chosenSports.push("Cụm 2: " + cleanSportName(payload.cum2));
+    if (isParticipating(payload.cum3)) chosenSports.push("Cụm 3: " + cleanSportName(payload.cum3));
+    if (isParticipating(payload.cum4)) chosenSports.push("Cụm 4: " + cleanSportName(payload.cum4));
 
     if (registerForm) registerForm.hidden = true;
     if (registerSuccessState) registerSuccessState.hidden = false;
@@ -276,13 +609,9 @@
       registerSummaryBox.innerHTML =
         "<div><strong>Họ và tên:</strong> " + escapeHtml(payload.fullName) + "</div>" +
         "<div><strong>Mã số nhân viên:</strong> " + escapeHtml(payload.employeeId) + "</div>" +
-        "<div><strong>Phòng ban:</strong> " + escapeHtml(payload.department) + "</div>" +
+        "<div><strong>Bộ phận / Phòng ban:</strong> " + escapeHtml(payload.department) + "</div>" +
         "<div><strong>SĐT / Zalo:</strong> " + escapeHtml(payload.phone) + "</div>" +
-        "<div><strong>Môn đăng ký (" + chosenSports.length + "/4):</strong> " + escapeHtml(chosenSports.join(" • ")) + "</div>" +
-        (payload.teammate
-          ? "<div><strong>Đồng đội:</strong> " + escapeHtml(payload.teammate) + "</div>"
-          : "") +
-        "<div><strong>Di chuyển:</strong> " + escapeHtml(payload.transport) + "</div>";
+        "<div><strong>Môn đăng ký (" + chosenSports.length + "/4):</strong> " + escapeHtml(chosenSports.join(" | ")) + "</div>";
     }
   }
 
@@ -294,27 +623,46 @@
         registerFormError.textContent = "";
       }
 
+      const rawPhone = (document.getElementById("regPhone")?.value || "").replace(/[\s.-]/g, "");
       const payload = {
         fullName: (document.getElementById("regFullName")?.value || "").trim(),
+        phone: rawPhone,
         employeeId: (document.getElementById("regEmployeeId")?.value || "").trim(),
         department: (document.getElementById("regDepartment")?.value || "").trim(),
-        phone: (document.getElementById("regPhone")?.value || "").trim(),
-        cum1: document.getElementById("regCum1")?.value || "",
-        cum2: document.getElementById("regCum2")?.value || "",
-        cum3: document.getElementById("regCum3")?.value || "",
-        cum4: document.getElementById("regCum4")?.value || "",
-        teammate: (document.getElementById("regTeammate")?.value || "").trim(),
-        transport: document.getElementById("regTransport")?.value || ""
+        cum1: regCum1 ? regCum1.value : "KHÔNG THAM GIA",
+        pickleballTeammate: normalizeTeammate(document.getElementById("regPickleballTeammate")?.value),
+        pickleballRacket: document.getElementById("regPickleballRacket")?.value || "Sử dụng vợt BTC chuẩn bị",
+        cum2: regCum2 ? regCum2.value : "KHÔNG THAM GIA CỤM 2",
+        singingDept: (document.getElementById("regSingingDept")?.value || "").trim(),
+        singingSong: (document.getElementById("regSingingSong")?.value || "").trim(),
+        bidaLibreTeammate: normalizeTeammate(document.getElementById("regBidaLibreTeammate")?.value),
+        cum3: regCum3 ? regCum3.value : "KHÔNG THAM GIA CỤM 3",
+        bidaPoolTeammate: normalizeTeammate(document.getElementById("regBidaPoolTeammate")?.value),
+        banhLacTeammate: normalizeTeammate(document.getElementById("regBanhLacTeammate")?.value),
+        cum4: regCum4 ? regCum4.value : "KHÔNG THAM GIA CỤM 4",
+        tennisTeammate: normalizeTeammate(document.getElementById("regTennisTeammate")?.value),
+        cauLongTeammate: normalizeTeammate(document.getElementById("regCauLongTeammate")?.value),
+        cauLongRacket: document.getElementById("regCauLongRacket")?.value || "Sử dụng vợt BTC chuẩn bị"
       };
 
-      if (!payload.fullName || !payload.employeeId || !payload.department || !payload.phone) {
-        showFormError("Vui lòng điền đầy đủ Họ và tên, Mã số nhân viên, Phòng ban và Số điện thoại / Zalo.");
+      if (!payload.fullName || !payload.phone || !payload.employeeId || !payload.department) {
+        showFormError("Vui lòng điền đầy đủ Họ và tên, Số điện thoại / Zalo, Mã số nhân viên và chọn Bộ phận / Phòng ban.");
         return;
       }
 
-      const selectedCount = [payload.cum1, payload.cum2, payload.cum3, payload.cum4].filter(Boolean).length;
+      if (!/^\d{8,12}$/.test(payload.phone)) {
+        showFormError("Số điện thoại / Số Zalo chỉ được nhập chữ số (8–12 số, không chứa chữ cái).");
+        return;
+      }
+
+      const selectedCount = [payload.cum1, payload.cum2, payload.cum3, payload.cum4].filter(isParticipating).length;
       if (selectedCount === 0) {
         showFormError("Vui lòng chọn ít nhất 1 môn thi đấu (tối đa 4 môn, mỗi cụm chỉ 1 môn).");
+        return;
+      }
+
+      if (payload.cum2 === GIONG_CA_VANG_VALUE && payload.singingSong.length < 2) {
+        showFormError("Vui lòng nhập Tên bài hát dự thi cho môn Giọng ca vàng MPE.");
         return;
       }
 
@@ -326,18 +674,30 @@
           submitRegisterBtn.disabled = true;
           submitRegisterBtn.textContent = "ĐANG GỬI ĐĂNG KÝ...";
         }
-        const params = buildGoogleFormParams(payload, entries);
-        submitDirectToGoogleForm(gf.formResponseUrl, params)
+
+        const params = buildFormSubmissionParams(payload, entries);
+        fetch(gf.formResponseUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+          },
+          body: params.toString()
+        })
           .then(function () {
             renderSuccessScreen(
               payload,
-              "Thông tin đăng ký của bạn đã được chuyển trực tiếp về hệ thống Google Form của BTC."
+              "Thông tin đăng ký của bạn đã được chuyển trực tiếp vào Google Form và đồng bộ về danh sách VĐV của BTC."
             );
             registerForm.reset();
-            syncTeammateVisibility();
+            syncConditionalSubfields();
+            // Tự động làm mới danh sách VĐV từ Google Sheet sau khi Google lưu dữ liệu
+            window.setTimeout(function () {
+              loadAthletesFromGoogleSheet(true);
+            }, 2500);
           })
           .catch(function () {
-            showFormError("Không thể kết nối máy chủ Google Form. Vui lòng thử lại sau.");
+            showFormError("Không thể kết nối máy chủ Google Form. Vui lòng kiểm tra kết nối mạng và thử lại.");
           })
           .finally(function () {
             if (submitRegisterBtn) {
@@ -348,25 +708,12 @@
         return;
       }
 
-      if (gf.mode === "prefill" && gf.viewFormUrl) {
-        const params = buildGoogleFormParams(payload, entries);
-        params.append("usp", "pp_url");
-        const separator = gf.viewFormUrl.includes("?") ? "&" : "?";
-        const prefillUrl = gf.viewFormUrl + separator + params.toString();
-        window.open(prefillUrl, "_blank", "noopener,noreferrer");
-        renderSuccessScreen(
-          payload,
-          "Hệ thống đã mở Google Form điền sẵn thông tin của bạn ở tab mới. Vui lòng bấm Gửi trên Google Form để hoàn tất."
-        );
-        return;
-      }
-
       renderSuccessScreen(
         payload,
-        "Thông tin đăng ký đã được ghi nhận (chế độ xem trước — hãy gắn link Google Form trong js/config.js để gửi dữ liệu thật)."
+        "Thông tin đăng ký đã được ghi nhận."
       );
       registerForm.reset();
-      syncTeammateVisibility();
+      syncConditionalSubfields();
     });
   }
 

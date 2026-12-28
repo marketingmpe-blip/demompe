@@ -72,18 +72,16 @@
     <section class="hero" aria-label="Chào Xuân Đinh Mùi 2027">
       <h1 class="sr-only">Chào Xuân Đinh Mùi 2027 – Hội Thao Gắn Kết – Đón Tết Sum Vầy – MPE</h1>
 
-      <!-- Mobile-only full-width uncropped PDF artwork top -->
+      <!-- Mobile-only full-width uncropped official banner top -->
       <div class="hero-mobile-top" aria-hidden="true">
         <img
           src="assets/images/hero-title-mobile.jpg"
-          alt="MPE Chào Xuân Đinh Mùi 2027 - Hội Thao Gắn Kết - Đón Tết Sum Vầy"
+          alt="MPE Chào Xuân Đinh Mùi 2027 - Hội Thao Gắn Kết - Đón Tết Sum Vầy - Xuyên Á, 16.01.2027"
           class="hero-mobile-title-img"
         />
       </div>
 
       <div class="hero-content">
-        <p class="hero-date-loc">THỨ BẢY 16.01.2027 • MPE SMART FACTORY – KCN XUYÊN Á</p>
-
         <div class="countdown-block" aria-label="Đếm ngược đến ngày sự kiện">
           <p class="countdown-label">CÒN LẠI</p>
           <div class="countdown-grid" id="countdownTimer">
@@ -116,7 +114,7 @@
         <p class="hero-deadline">Hạn đăng ký: trước ngày 03.01.2027</p>
       </div>
 
-      <!-- Mobile-only PDF apricot blossom bottom accent -->
+      <!-- Mobile-only apricot blossom bottom accent -->
       <div class="hero-mobile-bottom" aria-hidden="true">
         <img
           src="assets/images/hero-bottom-mobile.jpg"
@@ -252,7 +250,7 @@
         <header class="section-header section-header--light">
           <h2 class="section-title section-title--light">Hội thao MPE 2027</h2>
           <p class="section-subtitle section-subtitle--light">
-            15 môn thi • 4 cụm theo khung giờ • thi đấu trọn trong 1 ngày, không vòng loại
+            15 môn thi | 4 cụm theo khung giờ | thi đấu trọn trong 1 ngày, không vòng loại
           </p>
         </header>
 
@@ -754,7 +752,7 @@
       </div>
     </section>
 
-    <!-- ================= SECTION 8: DANH SÁCH VĐV & LỊCH THI ĐẤU ================= -->
+    <!-- ================= SECTION 8: DANH SÁCH VĐV & LỊCH THI ĐẤU (ĐỌC TỪ GOOGLE SHEET) ================= -->
     <section class="section section--white" id="danh-sach">
       <div class="container">
         <header class="section-header">
@@ -762,12 +760,17 @@
         </header>
 
         <div class="schedule-box">
-          <div class="schedule-tabs" role="tablist" aria-label="Chọn cụm lịch thi đấu">
-            <button type="button" class="schedule-tab is-active" role="tab" aria-selected="true" data-tab="cum-1" id="tabCum1">Cụm 1</button>
-            <button type="button" class="schedule-tab" role="tab" aria-selected="false" data-tab="cum-2" id="tabCum2">Cụm 2</button>
-            <button type="button" class="schedule-tab" role="tab" aria-selected="false" data-tab="cum-3" id="tabCum3">Cụm 3</button>
-            <button type="button" class="schedule-tab" role="tab" aria-selected="false" data-tab="cum-4" id="tabCum4">Cụm 4</button>
-            <button type="button" class="schedule-tab" role="tab" aria-selected="false" data-tab="ket-qua" id="tabKetQua">Kết quả</button>
+          <div class="schedule-toolbar">
+            <div class="schedule-tabs" role="tablist" aria-label="Chọn cụm lịch thi đấu">
+              <button type="button" class="schedule-tab is-active" role="tab" aria-selected="true" data-tab="cum-1" id="tabCum1">Cụm 1</button>
+              <button type="button" class="schedule-tab" role="tab" aria-selected="false" data-tab="cum-2" id="tabCum2">Cụm 2</button>
+              <button type="button" class="schedule-tab" role="tab" aria-selected="false" data-tab="cum-3" id="tabCum3">Cụm 3</button>
+              <button type="button" class="schedule-tab" role="tab" aria-selected="false" data-tab="cum-4" id="tabCum4">Cụm 4</button>
+              <button type="button" class="schedule-tab" role="tab" aria-selected="false" data-tab="ket-qua" id="tabKetQua">Kết quả</button>
+            </div>
+            <button type="button" class="btn-refresh-sheet" id="refreshSheetBtn" title="Cập nhật lại danh sách từ Google Sheet">
+              Làm mới danh sách
+            </button>
           </div>
 
           <div class="schedule-panel" id="schedulePanel" role="tabpanel">
@@ -828,7 +831,7 @@
   <!-- ================= FOOTER ================= -->
   <footer class="site-footer">
     <div class="container">
-      <p>MPE – Công ty TNHH TM-DV Điện Mạnh Phương • Hội Thao &amp; Tất Niên 2027 • © MPE 2027</p>
+      <p>MPE – Công ty TNHH TM-DV Điện Mạnh Phương | Hội Thao &amp; Tất Niên 2027 | © MPE 2027</p>
     </div>
   </footer>
 
@@ -846,14 +849,14 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 2: POPUP ĐĂNG KÝ HỘI THAO (KẾT NỐI GOOGLE FORM) ================= -->
+  <!-- ================= MODAL 2: POPUP ĐĂNG KÝ HỘI THAO (LIÊN KẾT TRỰC TIẾP GOOGLE FORM CỐ ĐỊNH) ================= -->
   <div class="modal-backdrop" id="registerModal" hidden aria-hidden="true">
     <div class="modal-dialog modal-dialog--lg" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
       <button type="button" class="modal-close js-close-modal" aria-label="Đóng">&times;</button>
 
       <div class="register-head">
         <h3 class="modal-title" id="registerModalTitle">Đăng ký Hội thao MPE 2027</h3>
-        <p class="modal-subtitle">Tối đa 4 môn / người • Mỗi cụm chỉ 1 môn • Hạn đăng ký: trước ngày 03.01.2027</p>
+        <p class="modal-subtitle">Tối đa 4 môn / người | Mỗi cụm chỉ 1 môn | Hạn đăng ký: trước ngày 03.01.2027</p>
       </div>
 
       <form id="registerForm" novalidate>
@@ -864,82 +867,149 @@
           </div>
 
           <div class="form-field">
+            <label for="regPhone">Số điện thoại / Số Zalo (chỉ nhập số) <span class="req">*</span></label>
+            <input type="tel" id="regPhone" name="phone" inputmode="numeric" required placeholder="0901234567" autocomplete="tel" />
+          </div>
+
+          <div class="form-field">
             <label for="regEmployeeId">Mã số nhân viên <span class="req">*</span></label>
             <input type="text" id="regEmployeeId" name="employeeId" required placeholder="VD: MPE0123" />
           </div>
 
           <div class="form-field">
-            <label for="regDepartment">Phòng ban / Bộ phận <span class="req">*</span></label>
-            <input type="text" id="regDepartment" name="department" required placeholder="VD: Kinh doanh / Nhà máy MSF" />
-          </div>
-
-          <div class="form-field">
-            <label for="regPhone">Số điện thoại / Zalo <span class="req">*</span></label>
-            <input type="tel" id="regPhone" name="phone" required placeholder="09xx xxx xxx" autocomplete="tel" />
+            <label for="regDepartment">Bộ phận / Phòng ban <span class="req">*</span></label>
+            <select id="regDepartment" name="department" required>
+              <option value="">-- Chọn bộ phận / phòng ban --</option>
+              <option value="PHÒNG TÀI CHÍNH KẾ TOÁN">PHÒNG TÀI CHÍNH KẾ TOÁN</option>
+              <option value="PHÒNG MARKETING">PHÒNG MARKETING</option>
+              <option value="PHÒNG PHÁT TRIỂN DỰ ÁN">PHÒNG PHÁT TRIỂN DỰ ÁN</option>
+              <option value="PHÒNG HÀNH CHÍNH NHÂN SỰ">PHÒNG HÀNH CHÍNH NHÂN SỰ</option>
+              <option value="PHÒNG TƯ VẤN - GIÁM SÁT">PHÒNG TƯ VẤN - GIÁM SÁT</option>
+              <option value="PHÒNG IT">PHÒNG IT</option>
+              <option value="BỘ PHẬN BAN TRỢ LÝ/THƯ KÝ">BỘ PHẬN BAN TRỢ LÝ/THƯ KÝ</option>
+              <option value="KINH DOANH HCM">KINH DOANH HCM</option>
+              <option value="KINH DOANH MIỀN ĐÔNG">KINH DOANH MIỀN ĐÔNG</option>
+              <option value="KINH DOANH TÂY NGUYÊN">KINH DOANH TÂY NGUYÊN</option>
+              <option value="KINH DOANH MIỀN TÂY">KINH DOANH MIỀN TÂY</option>
+              <option value="KINH DOANH MIỀN TRUNG">KINH DOANH MIỀN TRUNG</option>
+              <option value="KINH DOANH MIỀN BẮC">KINH DOANH MIỀN BẮC</option>
+              <option value="KINH DOANH HÀ NỘI">KINH DOANH HÀ NỘI</option>
+              <option value="PHÒNG SẢN XUẤT">PHÒNG SẢN XUẤT</option>
+              <option value="BỘ PHẬN ĐÓNG GÓI">BỘ PHẬN ĐÓNG GÓI</option>
+              <option value="KHO BÁN THÀNH PHẨM">KHO BÁN THÀNH PHẨM</option>
+              <option value="KHO THÀNH PHẨM XUYÊN Á">KHO THÀNH PHẨM XUYÊN Á</option>
+              <option value="BỘ PHẬN MÁY ÉP">BỘ PHẬN MÁY ÉP</option>
+              <option value="PHÒNG KỸ THUẬT">PHÒNG KỸ THUẬT</option>
+              <option value="PHÒNG DỊCH VỤ KHÁCH HÀNG">PHÒNG DỊCH VỤ KHÁCH HÀNG</option>
+              <option value="TẠP VỤ">TẠP VỤ</option>
+              <option value="BẢO VỆ">BẢO VỆ</option>
+              <option value="TÀI XẾ/GIAO HÀNG">TÀI XẾ/GIAO HÀNG</option>
+            </select>
           </div>
         </div>
 
         <fieldset class="form-clusters">
-          <legend>Chọn môn thi đấu (mỗi cụm tối đa 1 môn)</legend>
+          <legend>Đăng ký môn thi (mỗi cụm tối đa 1 môn)</legend>
 
           <div class="form-clusters-grid">
+            <!-- CỤM 1 -->
             <div class="form-cluster-box form-cluster-box--c1">
-              <div class="form-cluster-title">Cụm 1 (09h00 – 10h30)</div>
+              <div class="form-cluster-title">Cụm 1 – Ngoài trời (09h00 – 10h30)</div>
               <select id="regCum1" name="cum1" class="js-cluster-select" aria-label="Chọn môn Cụm 1">
-                <option value="">-- Không đăng ký Cụm 1 --</option>
-                <option value="Bóng đá nữ">Bóng đá nữ (Sân 5 người)</option>
-                <option value="Bóng rổ – Ném rổ">Bóng rổ – Ném rổ (Đánh đơn)</option>
-                <option value="Pickleball" data-doubles="true">Pickleball (Đánh đôi)</option>
-                <option value="Đánh golf">Đánh golf (Đánh đơn)</option>
+                <option value="KHÔNG THAM GIA">Không tham gia Cụm 1</option>
+                <option value="BÓNG ĐÁ NỮ">Bóng đá nữ</option>
+                <option value="PICKLE BALL">Pickleball (Đánh đôi)</option>
+                <option value="GOLF">Đánh golf</option>
+                <option value="BÓNG RỔ">Bóng rổ</option>
               </select>
+
+              <div class="cluster-subfields" id="subPickleball" hidden>
+                <label for="regPickleballTeammate">Họ và tên đồng đội Pickleball (chưa có ghi KHÔNG)</label>
+                <input type="text" id="regPickleballTeammate" placeholder="Nhập họ tên đồng đội hoặc KHÔNG" />
+
+                <label for="regPickleballRacket">Dụng cụ thi đấu Pickleball <span class="req">*</span></label>
+                <select id="regPickleballRacket">
+                  <option value="Sử dụng vợt BTC chuẩn bị">Sử dụng vợt BTC chuẩn bị</option>
+                  <option value="Sử dụng vợt cá nhân">Sử dụng vợt cá nhân</option>
+                </select>
+              </div>
             </div>
 
+            <!-- CỤM 2 -->
             <div class="form-cluster-box form-cluster-box--c2">
-              <div class="form-cluster-title">Cụm 2 (10h30 – 12h00)</div>
+              <div class="form-cluster-title">Cụm 2 – Trong nhà (10h30 – 12h00)</div>
               <select id="regCum2" name="cum2" class="js-cluster-select" aria-label="Chọn môn Cụm 2">
-                <option value="">-- Không đăng ký Cụm 2 --</option>
-                <option value="Bóng bàn">Bóng bàn (Đánh đơn)</option>
-                <option value="Bida Libre" data-doubles="true">Bida Libre (Đánh đôi)</option>
-                <option value="Cờ tướng">Cờ tướng (Đánh đơn)</option>
-                <option value="Giọng ca vàng MPE">Giọng ca vàng MPE (Đại diện phòng ban)</option>
+                <option value="KHÔNG THAM GIA CỤM 2">Không tham gia Cụm 2</option>
+                <option value="BÓNG BÀN">Bóng bàn</option>
+                <option value="BIDA LIBRE">Bida Libre (Đánh đôi)</option>
+                <option value="CỜ TƯỚNG">Cờ tướng</option>
+                <option value="GIỌNG CA VÀNG (thi sơ loại buổi sáng, 5 người vào chung kết sẽ diễn lúc 18h00 - 21h00)">Giọng ca vàng MPE</option>
               </select>
+
+              <div class="cluster-subfields" id="subBidaLibre" hidden>
+                <label for="regBidaLibreTeammate">Họ và tên đồng đội Bida Libre (chưa có ghi KHÔNG)</label>
+                <input type="text" id="regBidaLibreTeammate" placeholder="Nhập họ tên đồng đội hoặc KHÔNG" />
+              </div>
+
+              <div class="cluster-subfields" id="subGiongCaVang" hidden>
+                <label for="regSingingDept">Anh/Chị đại diện cho phòng ban nào? (không bắt buộc)</label>
+                <input type="text" id="regSingingDept" placeholder="VD: Phòng Marketing" />
+
+                <label for="regSingingSong">Tên bài hát dự thi <span class="req">*</span></label>
+                <input type="text" id="regSingingSong" placeholder="Nhập tên bài hát dự thi" />
+              </div>
             </div>
 
+            <!-- CỤM 3 -->
             <div class="form-cluster-box form-cluster-box--c3">
-              <div class="form-cluster-title">Cụm 3 (13h00 – 15h00)</div>
+              <div class="form-cluster-title">Cụm 3 – Trong nhà (13h00 – 15h00)</div>
               <select id="regCum3" name="cum3" class="js-cluster-select" aria-label="Chọn môn Cụm 3">
-                <option value="">-- Không đăng ký Cụm 3 --</option>
-                <option value="Bida Pool – Lỗ" data-doubles="true">Bida Pool – Lỗ (Đánh đôi)</option>
-                <option value="Banh lắc" data-doubles="true">Banh lắc (Đánh đôi)</option>
-                <option value="Cờ vua">Cờ vua (Đánh đơn)</option>
-                <option value="Nâng tạ / Hít xà / Hít đất">Nâng tạ / Hít xà / Hít đất (3 môn phối hợp)</option>
+                <option value="KHÔNG THAM GIA CỤM 3">Không tham gia Cụm 3</option>
+                <option value="BIDA POOL">Bida Pool – Lỗ (Đánh đôi)</option>
+                <option value="BANH LẮC">Banh lắc (Đánh đôi)</option>
+                <option value="CỜ VUA">Cờ vua</option>
+                <option value="NÂNG TẠ/HÍT XÀ/HÍT ĐẤT">Nâng tạ / Hít xà / Hít đất</option>
               </select>
+
+              <div class="cluster-subfields" id="subBidaPool" hidden>
+                <label for="regBidaPoolTeammate">Họ và tên đồng đội Bida Pool (chưa có ghi KHÔNG)</label>
+                <input type="text" id="regBidaPoolTeammate" placeholder="Nhập họ tên đồng đội hoặc KHÔNG" />
+              </div>
+
+              <div class="cluster-subfields" id="subBanhLac" hidden>
+                <label for="regBanhLacTeammate">Họ và tên đồng đội Banh lắc (chưa có ghi KHÔNG)</label>
+                <input type="text" id="regBanhLacTeammate" placeholder="Nhập họ tên đồng đội hoặc KHÔNG" />
+              </div>
             </div>
 
+            <!-- CỤM 4 -->
             <div class="form-cluster-box form-cluster-box--c4">
-              <div class="form-cluster-title">Cụm 4 (15h00 – 17h30)</div>
+              <div class="form-cluster-title">Cụm 4 – Ngoài trời (15h00 – 17h30)</div>
               <select id="regCum4" name="cum4" class="js-cluster-select" aria-label="Chọn môn Cụm 4">
-                <option value="">-- Không đăng ký Cụm 4 --</option>
-                <option value="Bóng đá nam – Cúp vàng MPE">Bóng đá nam – Cúp vàng MPE (4 đội)</option>
-                <option value="Cầu lông" data-doubles="true">Cầu lông (Đánh đôi)</option>
-                <option value="Tennis" data-doubles="true">Tennis (Đánh đôi)</option>
+                <option value="KHÔNG THAM GIA CỤM 4">Không tham gia Cụm 4</option>
+                <option value="BÓNG ĐÁ NAM">Bóng đá nam – Cúp vàng MPE</option>
+                <option value="CẦU LÔNG">Cầu lông (Đánh đôi)</option>
+                <option value="TENNIS">Tennis (Đánh đôi)</option>
               </select>
+
+              <div class="cluster-subfields" id="subCauLong" hidden>
+                <label for="regCauLongTeammate">Họ và tên đồng đội Cầu lông (chưa có ghi KHÔNG)</label>
+                <input type="text" id="regCauLongTeammate" placeholder="Nhập họ tên đồng đội hoặc KHÔNG" />
+
+                <label for="regCauLongRacket">Dụng cụ thi đấu Cầu lông <span class="req">*</span></label>
+                <select id="regCauLongRacket">
+                  <option value="Sử dụng vợt BTC chuẩn bị">Sử dụng vợt BTC chuẩn bị</option>
+                  <option value="Sử dụng vợt cá nhân">Sử dụng vợt cá nhân</option>
+                </select>
+              </div>
+
+              <div class="cluster-subfields" id="subTennis" hidden>
+                <label for="regTennisTeammate">Họ và tên đồng đội Tennis (chưa có ghi KHÔNG)</label>
+                <input type="text" id="regTennisTeammate" placeholder="Nhập họ tên đồng đội hoặc KHÔNG" />
+              </div>
             </div>
           </div>
         </fieldset>
-
-        <div class="form-field form-field--full" id="teammateFieldWrap" hidden>
-          <label for="regTeammate">Tên đồng đội môn đôi (nếu chưa có, cứ để trống BTC sẽ bốc thăm ghép cặp)</label>
-          <input type="text" id="regTeammate" name="teammate" placeholder="VD: Trần Thị B (Pickleball)" />
-        </div>
-
-        <div class="form-field form-field--full">
-          <label for="regTransport">Phương tiện di chuyển ngày 16/01/2027</label>
-          <select id="regTransport" name="transport">
-            <option value="Đi xe công ty tại 272A Nguyễn Trãi, Q.5 (06h00)">Đi xe công ty tại 272A Nguyễn Trãi, Q.5 (06h00)</option>
-            <option value="Tự túc đến MPE Smart Factory, check-in tại cổng chính">Tự túc đến MPE Smart Factory, check-in tại cổng chính</option>
-          </select>
-        </div>
 
         <p class="form-error" id="registerFormError" role="alert" hidden></p>
 
@@ -960,9 +1030,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Hidden iframe fallback để submit trực tiếp sang Google Form không rời trang -->
-  <iframe name="mpeGoogleFormTarget" id="mpeGoogleFormTarget" class="sr-only" title="Google Form Submit Target"></iframe>
 
   <script src="js/config.js"></script>
   <script src="js/main.js"></script>
