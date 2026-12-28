@@ -799,6 +799,114 @@ button {
   font-weight: 600;
 }
 
+.rules-master-box {
+  background: var(--bg-white);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.rules-master-box.is-open {
+  border-color: var(--crimson-main);
+  box-shadow: var(--shadow-sm);
+}
+
+.rules-master-toggle {
+  width: 100%;
+  border: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #fdfaf5 100%);
+  padding: 20px 24px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text-main);
+  transition: background-color var(--transition);
+}
+
+.rules-master-toggle:hover {
+  background: #fffaf0;
+}
+
+.rules-master-box.is-open .rules-master-toggle {
+  background: linear-gradient(90deg, #b3121b 0%, #960e16 100%);
+  color: #ffffff;
+}
+
+.rules-master-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rules-master-title {
+  font-size: 17.5px;
+  font-weight: 800;
+  color: var(--crimson-main);
+  line-height: 1.3;
+}
+
+.rules-master-box.is-open .rules-master-title {
+  color: #ffffff;
+}
+
+.rules-master-sub {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.rules-master-box.is-open .rules-master-sub {
+  color: rgba(255, 236, 224, 0.92);
+}
+
+.rules-master-chevron {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fdf1f1;
+  border: 1px solid #f0c9cb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.rules-master-chevron::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-right: 2.5px solid var(--crimson-main);
+  border-bottom: 2.5px solid var(--crimson-main);
+  transform: translateY(-2px) rotate(45deg);
+  transition: border-color 0.22s ease;
+}
+
+.rules-master-box.is-open .rules-master-chevron {
+  transform: rotate(180deg);
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.rules-master-box.is-open .rules-master-chevron::before {
+  border-color: #ffffff;
+}
+
+.rules-master-panel {
+  padding: 24px 22px 26px;
+  background: var(--bg-cream);
+  border-top: 1px solid var(--border-warm);
+}
+
+.rules-master-panel[hidden] {
+  display: none;
+}
+
 .rules-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1914,6 +2022,27 @@ button {
   }
 
   /* Thể lệ từng môn */
+  .rules-master-toggle {
+    padding: 16px;
+  }
+
+  .rules-master-title {
+    font-size: 15.5px;
+  }
+
+  .rules-master-sub {
+    font-size: 12.5px;
+  }
+
+  .rules-master-chevron {
+    width: 34px;
+    height: 34px;
+  }
+
+  .rules-master-panel {
+    padding: 16px 12px 18px;
+  }
+
   .rules-group-heading {
     font-size: 14.5px;
   }

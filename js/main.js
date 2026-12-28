@@ -88,8 +88,32 @@
     });
   }
 
-  /* ================= 3B. COLLAPSIBLE SPORT RULES (BẤM VÀO MÔN NÀO XEM MÔN ĐÓ) ================= */
+  /* ================= 3B. COLLAPSIBLE SPORT RULES (THẢ LỚN + BẤM TỪNG MÔN) ================= */
+  const rulesMasterBox = document.getElementById("rulesMasterBox");
+  const rulesMasterToggle = document.getElementById("rulesMasterToggle");
+  const rulesMasterPanel = document.getElementById("rulesMasterPanel");
   const sportCards = document.querySelectorAll(".sport-card");
+
+  function setMasterRulesOpen(open) {
+    if (!rulesMasterBox || !rulesMasterToggle || !rulesMasterPanel) return;
+    rulesMasterBox.classList.toggle("is-open", open);
+    rulesMasterToggle.setAttribute("aria-expanded", String(open));
+    rulesMasterPanel.hidden = !open;
+  }
+
+  if (rulesMasterToggle) {
+    rulesMasterToggle.addEventListener("click", function () {
+      const willOpen = !rulesMasterBox.classList.contains("is-open");
+      setMasterRulesOpen(willOpen);
+    });
+  }
+
+  // Khi bấm "Thể lệ" trên menu hoặc "XEM THỂ LỆ" ở banner → tự mở khung thả lớn
+  document.querySelectorAll('a[href="#the-le"]').forEach(function (link) {
+    link.addEventListener("click", function () {
+      setMasterRulesOpen(true);
+    });
+  });
 
   function setSportCardOpen(card, open) {
     if (!card) return;
@@ -116,8 +140,11 @@
       const targetCard = targetId ? document.getElementById(targetId) : null;
       if (!targetCard) return;
       event.preventDefault();
+      setMasterRulesOpen(true);
       setSportCardOpen(targetCard, true);
-      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(function () {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 40);
     });
   });
 

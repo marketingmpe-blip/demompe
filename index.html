@@ -331,8 +331,25 @@
       <div class="container">
         <header class="section-header">
           <h2 class="section-title">Thể lệ từng môn</h2>
-          <p class="section-subtitle rules-referee-note">Cụ thể: sẽ được trọng tài phổ biến trước thi đấu</p>
+          <p class="section-subtitle rules-referee-note">Thể lệ chi tiết sẽ được trọng tài phổ biến trước thi đấu</p>
         </header>
+
+        <div class="rules-master-box" id="rulesMasterBox">
+          <button
+            type="button"
+            class="rules-master-toggle"
+            id="rulesMasterToggle"
+            aria-expanded="false"
+            aria-controls="rulesMasterPanel"
+          >
+            <span class="rules-master-text">
+              <strong class="rules-master-title">Xem thể lệ 15 môn thi đấu</strong>
+              <span class="rules-master-sub">Bấm để mở danh sách 4 cụm, sau đó chọn từng môn để xem chi tiết</span>
+            </span>
+            <span class="rules-master-chevron" aria-hidden="true"></span>
+          </button>
+
+          <div class="rules-master-panel" id="rulesMasterPanel" hidden>
 
         <!-- Cụm 1 -->
         <div class="rules-group" id="the-le-cum-1">
@@ -687,6 +704,8 @@
                 </ul>
               </div>
             </article>
+          </div>
+        </div>
           </div>
         </div>
       </div>
