@@ -277,12 +277,12 @@ button {
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
-  min-height: clamp(560px, 55vw, 760px);
+  min-height: clamp(610px, 55vw, 820px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: clamp(230px, 23vw, 315px) 24px clamp(52px, 5.5vw, 80px);
+  padding: clamp(275px, 26vw, 415px) 24px clamp(46px, 4.5vw, 72px);
   text-align: center;
   color: #ffffff;
   overflow: hidden;
@@ -1509,12 +1509,13 @@ button {
     width: 100%;
     height: auto;
     border-radius: 0;
-    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 84%, transparent 100%);
   }
 
   .hero-content {
-    padding: 6px 16px 14px;
+    padding: 0 16px 14px;
+    margin-top: -12px;
   }
 
   .hero-date-loc {
